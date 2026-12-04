@@ -165,6 +165,12 @@ pub fn render_diagnostic_details(details: Option<&serde_json::Value>) -> String 
         }
         if let Some(pointer) = location["pointer"].as_str() {
             output.push_str(&format!("\n  Field: {pointer}"));
+            // Structured writes (checkpoints) report a character offset without a source line.
+            if location["line"].is_null()
+                && let Some(column) = location["column"].as_u64()
+            {
+                output.push_str(&format!("\n  Offset: {column}"));
+            }
         }
     }
     // A stop at the secret boundary can name every file with a finding; list them, bounded, never their content.

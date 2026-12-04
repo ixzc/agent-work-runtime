@@ -149,6 +149,13 @@ The Team/Observer changes and standalone library work below remain outside the p
 
 ## Fixed
 
+- Checkpoint and other structured writes that hit the sensitive-content scan now report the JSON
+  field pointer and a character offset (never the matched text), so a rejected
+  `session checkpoint` can be fixed and retried immediately. Mid-sentence masking prose about
+  `pwd=` / `password=` (for example “masks values after pwd=”) is no longer treated as a labelled
+  secret assignment; line-leading assignments and secret-shaped values stay rejected.
+  `SECRET_POLICY_VERSION` moves from 12 to 13.
+
 - Mapped documentation with empty-or-placeholder environment parameter expansions (such as
   `token: "${CUBEJS_API_TOKEN:-}"`, `${VAR:?}`, and `${env:AWR_ENGINEERING_TOKEN}`) or
   `Authorization: Bearer`/`Basic` placeholder headers (such as
