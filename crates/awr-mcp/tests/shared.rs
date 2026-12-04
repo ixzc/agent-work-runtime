@@ -1258,6 +1258,7 @@ async fn local_and_mcp_bindings_stay_namespace_scoped_and_bridge_by_session_id()
                         branch_id: None,
                         claim: false,
                         claim_ttl_ms: None,
+                        claim_max_active: None,
                     },
                 )
                 .unwrap();
@@ -2793,6 +2794,7 @@ async fn workstream_http_events_recovery_and_session_selectors_stay_scoped() {
                     branch_id: None,
                     claim: false,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
             )
             .unwrap()
@@ -2869,6 +2871,7 @@ async fn workstream_http_artifacts_and_checkpoints_do_not_leak_through_objects()
                     branch_id: None,
                     claim: false,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
             )
             .unwrap();

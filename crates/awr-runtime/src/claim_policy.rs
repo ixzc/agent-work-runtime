@@ -45,3 +45,10 @@ pub(crate) fn renewal_for(root: &Path) -> Option<ClaimRenewal> {
     let ttl_ms = ClaimPolicy::load(root).ok()?.renewal_ttl_ms()?;
     Some(ClaimRenewal { ttl_ms })
 }
+
+/// Optional project-wide live-claim cap from `.awr/policy.toml`. A policy that cannot be read
+/// applies no cap here (same as renewal): explicit claim requests still work, and `doctor` reports
+/// the unreadable policy.
+pub(crate) fn max_active_for(root: &Path) -> Option<u32> {
+    ClaimPolicy::load(root).ok()?.max_active()
+}

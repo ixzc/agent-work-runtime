@@ -243,6 +243,7 @@ fn start_session_on_branch(
                 branch_id,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap()

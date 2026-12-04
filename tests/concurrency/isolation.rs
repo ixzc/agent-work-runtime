@@ -59,6 +59,7 @@ fn draft(agent: &str, branch: Option<Id>, claim: bool, ttl: Option<u64>) -> Sess
         branch_id: branch,
         claim,
         claim_ttl_ms: ttl,
+        claim_max_active: None,
     }
 }
 fn start(

@@ -121,6 +121,7 @@ impl Fixture {
             branch_id: None,
             claim: false,
             claim_ttl_ms: None,
+            claim_max_active: None,
         };
         self.store
             .start_session(self.project, revision, draft)

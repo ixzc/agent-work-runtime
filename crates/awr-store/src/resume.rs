@@ -213,7 +213,7 @@ impl Store {
                     tx.execute("INSERT INTO claims(id,project_id,work_item_id,session_id,agent_id,branch_id,status,acquired_at,expires_at,revision) VALUES(?1,?2,?3,?4,?5,?6,'active',?7,?8,1)",params![claim.id.to_string(),project.to_string(),work_id.to_string(),session.id.to_string(),session.agent_id,branch.map(|id|id.to_string()),at,expiration]).map_err(db_error)?;
                     Some(claim)
                 },
-                (ResumeClaim::Acquire,_)=>Some(acquire(tx,&session,draft.claim_ttl_ms,expected,event)?),
+                (ResumeClaim::Acquire,_)=>Some(acquire(tx,&session,draft.claim_ttl_ms,expected,event,draft.claim_max_active)?),
                 _=>None,
             };
             event.session_id=Some(session.id);event.work_item_id=Some(work_id);event.branch_id=branch;event.importance="high".into();

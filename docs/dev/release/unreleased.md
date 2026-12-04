@@ -6,6 +6,11 @@ The Team/Observer changes and standalone library work below remain outside the p
 
 ## Added
 
+- `.awr/policy.toml` `[claims].max_active` optionally caps how many live claims a project may hold
+  at once. `session start --claim`, `work claim`, and resume `--claim acquire` refuse with
+  `ClaimConflict` (`reason: claims_max_active`) listing current holders when the cap is reached;
+  due claims are expired before the count. Omit the key for uncapped claiming (Part of #767).
+
 - The generic Team read adapter (`POST /api/team/read`) now serves the real `work.next`
   response. Upstream's identity-scoped navigation read carries only
   `{ data, project_revision, protocol_version }` — no scope/snapshot attribution

@@ -97,6 +97,9 @@ pub struct SessionDraft {
     pub branch_id: Option<Id>,
     pub claim: bool,
     pub claim_ttl_ms: Option<u64>,
+    /// Filled by the runtime from `.awr/policy.toml` `[claims].max_active` before acquire.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim_max_active: Option<u32>,
 }
 
 /// A project policy's request that recorded work extends the live claims of the session that did it.
@@ -130,6 +133,9 @@ pub struct SessionResumeDraft {
     pub model: String,
     pub claim: ResumeClaim,
     pub claim_ttl_ms: Option<u64>,
+    /// Filled by the runtime from `.awr/policy.toml` `[claims].max_active` before acquire.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim_max_active: Option<u32>,
     pub prepared_context_hash: String,
 }
 

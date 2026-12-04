@@ -993,6 +993,7 @@ impl Fixture {
                     branch_id: branch,
                     claim,
                     claim_ttl_ms: Some(600_000),
+                    claim_max_active: None,
                 },
             )
             .unwrap()
@@ -3070,6 +3071,7 @@ async fn governed_claims_over_mcp_need_a_current_decision_and_reads_report_the_s
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();
@@ -3285,6 +3287,7 @@ async fn reassessment_is_recorded_over_mcp_for_an_outcome_the_host_cannot_tell()
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap()

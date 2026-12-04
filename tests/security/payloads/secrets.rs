@@ -107,6 +107,7 @@ impl Fixture {
                     branch_id: None,
                     claim: false,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
             )
             .unwrap()
@@ -240,6 +241,7 @@ fn events_reject_all_observation_fields_and_domain_writes_atomically() {
             branch_id: None,
             claim: true,
             claim_ttl_ms: Some(60_000),
+            claim_max_active: None,
         },
     );
     f.reject(result, revision);

@@ -264,6 +264,7 @@ fn another_project_in_the_same_database_is_never_read() {
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();

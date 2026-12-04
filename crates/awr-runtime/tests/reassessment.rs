@@ -177,6 +177,7 @@ impl Fixture {
                     branch_id: Some(branch),
                     claim: false,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
             )
             .unwrap()
@@ -195,6 +196,7 @@ impl Fixture {
             branch_id: None,
             claim: false,
             claim_ttl_ms: None,
+            claim_max_active: None,
         };
         self.store
             .start_session(self.project, revision, draft)
@@ -761,6 +763,7 @@ fn a_declared_blocker_and_an_unanswered_wait_are_classified_and_hold_nothing() {
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
             McpSessionBinding {
                 client: "test".into(),
@@ -1359,6 +1362,7 @@ fn effort_is_counted_from_the_claims_on_the_work_before_the_host_is_asked() {
                 branch_id: None,
                 claim: true,
                 claim_ttl_ms: Some(86_400_000),
+                claim_max_active: None,
             },
         )
         .unwrap()

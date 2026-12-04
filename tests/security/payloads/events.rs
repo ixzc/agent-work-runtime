@@ -276,6 +276,7 @@ fn domain_payloads_are_bounded_after_their_actual_contents_are_constructed() {
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();

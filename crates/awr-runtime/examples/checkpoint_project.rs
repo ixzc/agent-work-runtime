@@ -29,6 +29,7 @@ fn main() -> Result<()> {
             branch_id: project.current_branch_id,
             claim: true,
             claim_ttl_ms: Some(3_600_000),
+            claim_max_active: None,
         },
     )?;
     // A concrete caller-supplied state snapshot. Full ContextCompiler output is a later milestone.

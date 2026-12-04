@@ -418,6 +418,7 @@ fn workless_session_cannot_lend_its_scope_to_another_works_event() {
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
             None,
             f.scopes[0],
@@ -449,6 +450,7 @@ fn legacy_scoped_reads_keep_project_facts_and_do_not_mutate_the_origin() {
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();

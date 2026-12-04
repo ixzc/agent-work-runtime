@@ -32,6 +32,8 @@ struct PolicyFile {
 struct ClaimsTable {
     default_ttl: Option<String>,
     renew_on_activity: Option<bool>,
+    /// Optional project-wide cap on concurrently live claims (`session start --claim` / `work claim`).
+    max_active: Option<u32>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -97,6 +99,7 @@ pub struct ClaimPolicy {
     pub declared: bool,
     default_ttl_ms: Option<u64>,
     renew_on_activity: bool,
+    max_active: Option<u32>,
 }
 
 impl ClaimPolicy {
@@ -115,6 +118,7 @@ impl ClaimPolicy {
             default_ttl_ms: None,
             // A default that is not renewed drops the claim of a task that outlasts it.
             renew_on_activity: true,
+            max_active: None,
         };
         if let Some(file) = file {
             if let Some(text) = &file.claims.default_ttl {
@@ -124,6 +128,14 @@ impl ClaimPolicy {
                 policy.default_ttl_ms = millis(ttl);
             }
             policy.renew_on_activity = file.claims.renew_on_activity.unwrap_or(true);
+            if let Some(max_active) = file.claims.max_active {
+                if max_active == 0 {
+                    return Err(Error::InvalidInput(format!(
+                        "{POLICY_FILE}: claims.max_active must be at least 1 when set"
+                    )));
+                }
+                policy.max_active = Some(max_active);
+            }
         }
         if let Some(text) = variable {
             let ttl = parse_default_ttl(text).map_err(|error| {
@@ -142,6 +154,11 @@ impl ClaimPolicy {
     /// The time from now to which recorded work extends a live claim; `None` when nothing is renewed.
     pub fn renewal_ttl_ms(&self) -> Option<u64> {
         self.default_ttl_ms.filter(|_| self.renew_on_activity)
+    }
+
+    /// Optional project-wide cap on concurrently live claims; `None` leaves claiming uncapped.
+    pub fn max_active(&self) -> Option<u32> {
+        self.max_active
     }
 }
 

@@ -27,6 +27,7 @@ fn main() -> Result<()> {
                     branch_id: project.current_branch_id,
                     claim: true,
                     claim_ttl_ms: Some(3_600_000),
+                    claim_max_active: None,
                 },
             )?;
             println!(

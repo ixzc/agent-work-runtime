@@ -61,6 +61,7 @@ impl LegacyFixture {
                     branch_id: None,
                     claim: true,
                     claim_ttl_ms: Some(3_600_000),
+                    claim_max_active: None,
                 },
             )
             .unwrap();

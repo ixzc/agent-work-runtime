@@ -63,6 +63,7 @@ fn start_session(
                 branch_id: None,
                 claim,
                 claim_ttl_ms: claim.then_some(60_000),
+                claim_max_active: None,
             },
         )
         .unwrap()
@@ -400,7 +401,7 @@ fn explicit_repairs_are_scoped_append_only_and_abandoned_attempt_cannot_finish()
     let revision = expired.project_revision;
     let (claim, _) = fixture
         .store
-        .acquire_claim(fixture.project.id, revision, started.session.id, None)
+        .acquire_claim(fixture.project.id, revision, started.session.id, None, None)
         .unwrap();
     let interrupted = fixture
         .store
@@ -679,6 +680,7 @@ fn historical_claims_and_branch_parents_are_not_judged_by_current_executability(
                 branch_id: Some(child),
                 claim: true,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();

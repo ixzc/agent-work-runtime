@@ -68,6 +68,7 @@ impl Fixture {
                     branch_id: None,
                     claim: true,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
                 McpSessionBinding {
                     client: "test".into(),
@@ -107,6 +108,7 @@ impl Fixture {
                     branch_id: None,
                     claim: false,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
             )
             .unwrap()
@@ -253,6 +255,7 @@ fn daily_queue_keeps_continuation_separate_from_claims_and_historical_noise() {
                     branch_id: None,
                     claim: true,
                     claim_ttl_ms: None
+                    claim_max_active: None,
                 }
             )
             .is_err()

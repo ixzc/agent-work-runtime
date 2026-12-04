@@ -15,11 +15,15 @@ version = 1
 [claims]
 default_ttl = "4h"          # a claim whose request names no lifetime lives this long; "none" turns it off
 renew_on_activity = true    # recorded work extends the live claims of its session (default: true)
+max_active = 3              # optional; refuse new claims when this many live claims already exist
 ```
 
 - `version` is required. This build reads version `1`.
 - A duration is a whole number with a unit of `s`, `m`, `h` or `d` (`90s`, `30m`, `4h`, `2d`), or
   `none`. The bounds are one minute and seven days.
+- `max_active`, when set, must be at least `1`. Due claims are expired before the count. A refusal
+  lists current holders (`ClaimConflict` with `reason: claims_max_active`) and does not steal a
+  claim. Omit the key for uncapped claiming (the previous behaviour).
 - A key or a version this build does not know is refused with a pointer to a newer `awr`; the file
   is never read partly. A file that is not UTF-8 text, is larger than 64 KiB, is a link, or is not
   a policy is refused without echoing its content.
@@ -92,7 +96,8 @@ The receipt is the `claim_renewal` field of the event of the work (`checkpoint.c
   by this build. Claims that ask for the default are refused until it is fixed, and nothing is
   renewed.
 - `awr capabilities --require operating_baseline` succeeds on a build that has all of this; its
-  entry lists `policy_file_v1`, `default_claim_ttl`, `renew_on_activity` and `explicit_no_expiry`.
+  entry lists `policy_file_v1`, `default_claim_ttl`, `renew_on_activity`, `explicit_no_expiry` and
+  `claims_max_active`.
 
 ## Existing claims
 

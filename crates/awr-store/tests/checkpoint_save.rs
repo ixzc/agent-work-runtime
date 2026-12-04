@@ -30,6 +30,7 @@ fn completion_receipt_failure_rolls_back_checkpoint_and_pointer_but_keeps_attemp
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();

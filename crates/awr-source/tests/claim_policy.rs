@@ -34,6 +34,24 @@ fn the_file_declares_the_default_ttl_and_renewal_on_activity() {
     assert!(policy.declared);
     assert_eq!(policy.default_ttl_ms(), Some(4 * HOUR));
     assert_eq!(policy.renewal_ttl_ms(), Some(4 * HOUR));
+    assert_eq!(policy.max_active(), None);
+}
+
+#[test]
+fn the_file_may_cap_concurrent_live_claims() {
+    let root = project(Some(
+        "version = 1\n\n[claims]\ndefault_ttl = \"4h\"\nmax_active = 3\n",
+    ));
+    let policy = ClaimPolicy::load_with(&root, None).unwrap();
+    assert_eq!(policy.max_active(), Some(3));
+    let zero = project(Some("version = 1\n[claims]\nmax_active = 0\n"));
+    match ClaimPolicy::load_with(&zero, None) {
+        Err(Error::InvalidInput(message)) => {
+            assert!(message.contains("max_active"), "{message}");
+            assert!(message.contains("at least 1"), "{message}");
+        }
+        other => panic!("expected InvalidInput, got {other:?}"),
+    }
 }
 
 #[test]

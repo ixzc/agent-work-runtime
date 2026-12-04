@@ -140,6 +140,7 @@ impl Fixture {
                     branch_id: None,
                     claim: false,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
             )
             .unwrap()

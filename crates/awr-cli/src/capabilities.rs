@@ -686,6 +686,7 @@ fn catalog() -> Vec<Capability> {
                 "default_claim_ttl",
                 "renew_on_activity",
                 "explicit_no_expiry",
+                "claims_max_active",
                 "project_file_only_no_runtime_schema_change",
             ][..],
         ),

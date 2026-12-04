@@ -247,6 +247,11 @@ fn resume_inner(
         })?
         .context_hash
         .clone();
+    let claim_max_active = if request.claim == ResumeClaim::Acquire {
+        crate::claim_policy::max_active_for(&root)
+    } else {
+        None
+    };
     let draft = SessionResumeDraft {
         from_session_id: from.id,
         checkpoint_id,
@@ -255,6 +260,7 @@ fn resume_inner(
         model: request.model.clone(),
         claim: request.claim,
         claim_ttl_ms: request.claim_ttl_ms,
+        claim_max_active,
         prepared_context_hash: hash,
     };
     let (resumed, event) = if let Some(binding) = binding {

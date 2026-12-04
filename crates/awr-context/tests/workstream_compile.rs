@@ -90,6 +90,7 @@ impl Fixture {
                     branch_id: None,
                     claim: false,
                     claim_ttl_ms: None,
+                    claim_max_active: None,
                 },
             )
             .unwrap()
@@ -584,6 +585,7 @@ fn global_branch_switch_cannot_redirect_workstream_defaults() {
                 branch_id: Some(foreign.id),
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();
@@ -644,6 +646,7 @@ fn global_branch_switch_cannot_redirect_workstream_defaults() {
                 branch_id: Some(own_branch.id),
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap()

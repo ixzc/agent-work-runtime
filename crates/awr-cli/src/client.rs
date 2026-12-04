@@ -291,6 +291,7 @@ fn new_binding(
                         branch_id: db.project.current_branch_id,
                         claim: false,
                         claim_ttl_ms: None,
+                        claim_max_active: None,
                     },
                 )?
                 .0
@@ -1761,6 +1762,7 @@ mod tests {
                         branch_id: None,
                         claim: true,
                         claim_ttl_ms: None,
+                        claim_max_active: None,
                     },
                 )
                 .unwrap()

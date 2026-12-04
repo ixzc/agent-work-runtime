@@ -46,6 +46,7 @@ fn fixture() -> (Fixture, Id, Revision) {
                 branch_id: None,
                 claim: true,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();
@@ -108,6 +109,7 @@ fn check_cannot_be_forged_by_generic_append_or_a_session_not_bound_to_work() {
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();

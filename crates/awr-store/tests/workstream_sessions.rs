@@ -103,6 +103,7 @@ impl Fixture {
             branch_id: None,
             claim,
             claim_ttl_ms: None,
+            claim_max_active: None,
         }
     }
     fn start(&mut self, key: &str, claim: bool) -> SessionStarted {

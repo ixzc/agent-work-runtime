@@ -64,6 +64,7 @@ fn held(f: &mut Fixture, key: &str, agent: &str, ttl: Option<u64>) -> (Session, 
                 branch_id: None,
                 claim: true,
                 claim_ttl_ms: ttl,
+                claim_max_active: None,
             },
         )
         .unwrap();

@@ -360,11 +360,24 @@ impl<'a> Runtime<'a> {
         store.project(project)?;
         Ok(Self { store, project })
     }
+
+    fn claim_max_active(&self) -> Result<Option<u32>> {
+        let root = self.store.project(self.project)?.root;
+        Ok(claim_policy::max_active_for(&root))
+    }
+
+    fn with_claim_cap(&self, mut draft: SessionDraft) -> Result<SessionDraft> {
+        if draft.claim {
+            draft.claim_max_active = self.claim_max_active()?;
+        }
+        Ok(draft)
+    }
     pub fn start_session(
         &mut self,
         expected: Revision,
         draft: SessionDraft,
     ) -> Result<(SessionStarted, Event)> {
+        let draft = self.with_claim_cap(draft)?;
         self.store.start_session(self.project, expected, draft)
     }
     /// Start (or reuse) a session bound to a host client/conversation pair,
@@ -375,6 +388,7 @@ impl<'a> Runtime<'a> {
         draft: SessionDraft,
         binding: awr_core::McpSessionBinding,
     ) -> Result<(SessionStarted, Event)> {
+        let draft = self.with_claim_cap(draft)?;
         self.store
             .start_bound_session(self.project, expected, draft, binding)
     }
@@ -386,6 +400,7 @@ impl<'a> Runtime<'a> {
         binding: Option<awr_core::McpSessionBinding>,
         workstream: Id,
     ) -> Result<(SessionStarted, Event)> {
+        let draft = self.with_claim_cap(draft)?;
         self.store
             .start_session_in_workstream(self.project, expected, draft, binding, workstream)
     }
@@ -408,8 +423,9 @@ impl<'a> Runtime<'a> {
         session: Id,
         ttl_ms: Option<u64>,
     ) -> Result<(Claim, Event)> {
+        let max_active = self.claim_max_active()?;
         self.store
-            .acquire_claim(self.project, expected, session, ttl_ms)
+            .acquire_claim(self.project, expected, session, ttl_ms, max_active)
     }
     pub fn release_claim(
         &mut self,

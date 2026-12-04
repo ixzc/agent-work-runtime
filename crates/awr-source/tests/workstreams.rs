@@ -270,6 +270,7 @@ fn established_legacy_history_cannot_be_reassigned_by_reindex() {
                 branch_id: None,
                 claim: true,
                 claim_ttl_ms: Some(60_000),
+                claim_max_active: None,
             },
         )
         .unwrap();

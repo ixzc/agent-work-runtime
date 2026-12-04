@@ -105,6 +105,7 @@ pub(crate) fn acquire(
     ttl: Option<u64>,
     revision: Revision,
     event: &mut EventDraft,
+    max_active: Option<u32>,
 ) -> Result<Claim> {
     require_active(session)?;
     crate::workstream_runtime::require_current(conn, session)?;
@@ -123,6 +124,25 @@ pub(crate) fn acquire(
         .ok_or_else(|| Error::NotFound(format!("active work item {work_id}")))?;
     let at = now_millis()?;
     let expires_at = expires_at(at, ttl)?;
+    // Capture work-item expiries for the receipt, then drop every due claim before the cap count.
+    let expired = conn
+        .prepare("SELECT id FROM claims WHERE project_id=?1 AND work_item_id=?2 AND status='active' AND expires_at IS NOT NULL AND expires_at<=?3")
+        .map_err(db_error)?
+        .query_map(
+            params![session.project_id.to_string(), work_id.to_string(), at],
+            |r| id_at(r, 0),
+        )
+        .map_err(db_error)?
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .map_err(db_error)?;
+    conn.execute(
+        "UPDATE claims SET status='expired',revision=revision+1 WHERE project_id=?1 AND status='active' AND expires_at IS NOT NULL AND expires_at<=?2",
+        params![session.project_id.to_string(), at],
+    )
+    .map_err(db_error)?;
+    if let Some(max_active) = max_active {
+        refuse_when_at_claim_cap(conn, session.project_id, at, max_active)?;
+    }
     let ready = readiness(
         conn,
         session.project_id,
@@ -180,9 +200,6 @@ pub(crate) fn acquire(
         }
         return Err(error);
     }
-    let expired=conn.prepare("SELECT id FROM claims WHERE project_id=?1 AND work_item_id=?2 AND status='active' AND expires_at<=?3").map_err(db_error)?
-        .query_map(params![session.project_id.to_string(),work_id.to_string(),at],|r|id_at(r,0)).map_err(db_error)?.collect::<rusqlite::Result<Vec<_>>>().map_err(db_error)?;
-    conn.execute("UPDATE claims SET status='expired',revision=revision+1 WHERE project_id=?1 AND work_item_id=?2 AND status='active' AND expires_at<=?3",params![session.project_id.to_string(),work_id.to_string(),at]).map_err(db_error)?;
     let claim = Claim {
         id: Id::new(),
         project_id: session.project_id,
@@ -206,6 +223,48 @@ pub(crate) fn acquire(
     event.payload["agent_id"] = serde_json::json!(session.agent_id);
     event.payload["expires_at"] = serde_json::json!(expires_at);
     Ok(claim)
+}
+
+fn refuse_when_at_claim_cap(
+    conn: &Connection,
+    project: Id,
+    at: i64,
+    max_active: u32,
+) -> Result<()> {
+    let holders = conn
+        .prepare(
+            "SELECT c.id, c.session_id, c.agent_id, c.work_item_id, c.expires_at, w.external_key
+             FROM claims c
+             JOIN work_items w ON w.project_id = c.project_id AND w.id = c.work_item_id
+             WHERE c.project_id = ?1 AND c.status = 'active' AND c.released_at IS NULL
+               AND (c.expires_at IS NULL OR c.expires_at > ?2)
+             ORDER BY c.acquired_at, c.id",
+        )
+        .map_err(db_error)?
+        .query_map(params![project.to_string(), at], |r| {
+            Ok(serde_json::json!({
+                "claim_id": id_at(r, 0)?,
+                "session_id": id_at(r, 1)?,
+                "agent_id": r.get::<_, String>(2)?,
+                "work_item_id": id_at(r, 3)?,
+                "expires_at": r.get::<_, Option<i64>>(4)?,
+                "work_item_key": r.get::<_, String>(5)?,
+            }))
+        })
+        .map_err(db_error)?
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .map_err(db_error)?;
+    if holders.len() < max_active as usize {
+        return Ok(());
+    }
+    Err(Error::ClaimConflict(serde_json::to_string(&holders)?).with_details(
+        serde_json::json!({
+            "reason": "claims_max_active",
+            "max_active": max_active,
+            "active_count": holders.len(),
+            "next_action": "Release or wait for an active claim to expire, then retry session start --claim or work claim."
+        }),
+    ))
 }
 
 impl Store {
@@ -378,7 +437,7 @@ impl Store {
             let scope=crate::workstream_runtime::bind(tx,&session,workstream,binding.as_ref())?;
             event.work_item_id=session.work_item_id;event.payload=serde_json::json!({"agent_id":session.agent_id,"provider":session.provider,"model":session.model,"start_project_revision":expected,"workstream_binding":scope});
             if let Some(binding)=binding { event.payload["mcp_binding"]=serde_json::to_value(binding)?; }
-            let claim=if draft.claim {Some(acquire(tx,&session,draft.claim_ttl_ms,expected,event)?)} else {None};
+            let claim=if draft.claim {Some(acquire(tx,&session,draft.claim_ttl_ms,expected,event,draft.claim_max_active)?)} else {None};
             Ok(SessionStarted {session,claim})
         })
     }
@@ -388,6 +447,7 @@ impl Store {
         expected: Revision,
         session: Id,
         ttl_ms: Option<u64>,
+        max_active: Option<u32>,
     ) -> Result<(Claim, Event)> {
         self.runtime_transaction_with_event(
             project,
@@ -395,7 +455,7 @@ impl Store {
             EventDraft::new("work.claimed", "Acquired runtime work claim"),
             |tx, _next, event| {
                 let session = session_at(tx, project, session)?;
-                acquire(tx, &session, ttl_ms, expected, event)
+                acquire(tx, &session, ttl_ms, expected, event, max_active)
             },
         )
     }

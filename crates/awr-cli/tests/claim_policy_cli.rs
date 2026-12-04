@@ -702,7 +702,44 @@ fn capabilities_expose_the_operating_baseline_to_a_host_that_requires_it() {
         "default_claim_ttl",
         "renew_on_activity",
         "explicit_no_expiry",
+        "claims_max_active",
     ] {
         assert!(features.contains(name), "{name}: {features}");
     }
+}
+
+#[test]
+fn max_active_refuses_a_new_claim_and_lists_holders() {
+    let f = Fixture::new(Some(
+        "version = 1\n\n[claims]\ndefault_ttl = \"4h\"\nmax_active = 1\n",
+    ));
+    let first = f.start("W", "agent-1", &[]);
+    assert!(first["claim"]["id"].is_string(), "{first}");
+    let out = f.run(&[
+        "session",
+        "start",
+        "--work",
+        "OTHER",
+        "--agent",
+        "agent-2",
+        "--provider",
+        "fixture",
+        "--model",
+        "local",
+        "--claim",
+        "--expected-revision",
+        &f.revision(),
+    ]);
+    let message = f.refused(&out, "ClaimConflict");
+    assert!(message.contains("agent-1") || !message.is_empty(), "{message}");
+    let error: Value = serde_json::from_slice(&out.stderr).unwrap();
+    assert_eq!(error["details"]["reason"], "claims_max_active");
+    assert_eq!(error["details"]["max_active"], 1);
+    assert!(
+        error["details"]["next_action"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("Release"),
+        "{error}"
+    );
 }

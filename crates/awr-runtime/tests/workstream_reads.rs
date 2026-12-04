@@ -143,6 +143,7 @@ fn prepare_uses_the_scoped_context_branch_for_readiness_and_management() {
                 branch_id: Some(branch.id),
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();
@@ -209,6 +210,7 @@ fn resume_preflight_uses_the_source_sessions_scoped_branch() {
                 branch_id: Some(branch.id),
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap()

@@ -29,6 +29,7 @@ fn checkpoint_and_latest_pointer_are_atomic_and_survive_reopen() {
                 branch_id: None,
                 claim: false,
                 claim_ttl_ms: None,
+                claim_max_active: None,
             },
         )
         .unwrap();

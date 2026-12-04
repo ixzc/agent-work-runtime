@@ -443,6 +443,7 @@ pub fn run(root: &Path, command: &SessionCommand, json_output: bool) -> Result<(
                 branch_id: db.project.current_branch_id,
                 claim: *claim,
                 claim_ttl_ms: ttl_ms,
+                claim_max_active: None,
             };
             // With a binding, reuse an existing conversation session exactly
             // like the MCP channel does, so both surfaces resolve the same

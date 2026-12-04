@@ -37,6 +37,7 @@ fn draft(agent: &str, claim: bool, ttl: Option<u64>) -> SessionDraft {
         branch_id: None,
         claim,
         claim_ttl_ms: ttl,
+        claim_max_active: None,
     }
 }
 
@@ -116,6 +117,7 @@ fn session_claim_lifecycle_preserves_source_and_rejects_competing_writers() {
             released_event.project_revision,
             session.id,
             Some(60_000),
+            None,
         )
         .unwrap();
     assert_ne!(reclaimed.id, claim.id);
@@ -139,7 +141,7 @@ fn session_claim_lifecycle_preserves_source_and_rejects_competing_writers() {
     );
     assert!(matches!(
         f.store
-            .acquire_claim(f.project.id, ended_event.project_revision, session.id, None),
+            .acquire_claim(f.project.id, ended_event.project_revision, session.id, None, None),
         Err(Error::InvalidTransition(_))
     ));
     assert_eq!(
